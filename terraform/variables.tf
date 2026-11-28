@@ -123,3 +123,17 @@ variable "domain_name" {
     error_message = "domain_name must be empty or a valid lowercase DNS name."
   }
 }
+
+# ---------- Session Manager ----------
+
+variable "session_log_retention_days" {
+  type        = number
+  description = "Days before Session Manager transcripts are deleted from the log bucket"
+  # 7 for dev, more for prod, probably even a year ?
+  default     = 7
+
+  validation {
+    condition     = var.session_log_retention_days >= 1
+    error_message = "session_log_retention_days must be at least 1."
+  }
+}
