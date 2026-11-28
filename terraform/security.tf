@@ -3,7 +3,7 @@ locals {
   backend_port = 8080
 }
 
-# ---------- ALB ----------
+# ---------- Frontend ALB ----------
 
 resource "aws_security_group" "alb" {
   name        = "${var.project}-alb"
@@ -79,11 +79,45 @@ resource "aws_vpc_security_group_egress_rule" "frontend_out" {
   ip_protocol = "-1"
 }
 
+# ---------- Internal ALB ----------
+# Private load balancer for internal request distribution
+# Overkill for this app but most correct approach to defend
+
+resource "aws_security_group" "alb_internal" {
+  name        = "${var.project}-alb-internal"
+  description = "Internal API entry point; reachable from the frontend only"
+  vpc_id      = aws_vpc.lab.id
+
+  tags = {
+    Name = "${var.project}-alb-internal"
+  }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "alb_internal_from_frontend" {
+  security_group_id = aws_security_group.alb_internal.id
+  description       = "API port from the frontend instances"
+
+  referenced_security_group_id = aws_security_group.frontend.id
+  ip_protocol                  = "tcp"
+  from_port                    = local.backend_port
+  to_port                      = local.backend_port
+}
+
+resource "aws_vpc_security_group_egress_rule" "alb_internal_to_backend" {
+  security_group_id = aws_security_group.alb_internal.id
+  description       = "API port to the backend instances only"
+
+  referenced_security_group_id = aws_security_group.backend.id
+  ip_protocol                  = "tcp"
+  from_port                    = local.backend_port
+  to_port                      = local.backend_port
+}
+
 # ---------- Backend ----------
 
 resource "aws_security_group" "backend" {
   name        = "${var.project}-backend"
-  description = "App tier; reachable from the frontend only, no admin ingress (SSM)"
+  description = "App tier; reachable from the internal ALB only, no admin ingress (SSM)"
   vpc_id      = aws_vpc.lab.id
 
   tags = {
@@ -91,11 +125,12 @@ resource "aws_security_group" "backend" {
   }
 }
 
-resource "aws_vpc_security_group_ingress_rule" "backend_app_from_frontend" {
+resource "aws_vpc_security_group_ingress_rule" "backend_app_from_alb_internal" {
   security_group_id = aws_security_group.backend.id
-  description       = "App port from the frontend instances"
+  description       = "API port from the internal ALB, including health checks"
 
-  referenced_security_group_id = aws_security_group.frontend.id
+  # Only the internal ALB: the frontend itself cannot bypass it.
+  referenced_security_group_id = aws_security_group.alb_internal.id
   ip_protocol                  = "tcp"
   from_port                    = local.backend_port
   to_port                      = local.backend_port
