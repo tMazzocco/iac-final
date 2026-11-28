@@ -7,15 +7,14 @@ project    = "esgi-iac-final"
 aws_region = "eu-north-1"
 
 # ---------- Network ----------
-# Avoid 172.17.0.0/16: that is Docker's default bridge and would break SSH
-# from inside the tools container.
+# Avoid 172.17.0.0/16: that is Docker's default bridge on the tools container.
 vpc_cidr = "10.0.0.0/16"
 
 # Two AZs minimum: an ALB refuses to launch with subnets in fewer than two.
 azs = ["eu-north-1a", "eu-north-1b"]
 
 # One entry per AZ, same length as azs.
-# Public  = ALB + bastion + NAT gateway  (route 0.0.0.0/0 -> internet gateway)
+# Public  = ALB + NAT gateway            (route 0.0.0.0/0 -> internet gateway)
 # Private = frontend + backend VMs       (route 0.0.0.0/0 -> NAT gateway)
 public_subnet_cidrs  = ["10.0.0.0/24", "10.0.1.0/24"]
 private_subnet_cidrs = ["10.0.10.0/24", "10.0.11.0/24"]
@@ -32,16 +31,3 @@ ami_id = ""
 
 frontend_count = 2
 backend_count  = 2
-
-# ---------- SSH ----------
-# Name of the key pair object in AWS (a label, not the key).
-key_name = "iac-final"
-
-# Public key, as seen from inside the container. Mounted read-only by
-# docker-compose.yml, so this default is usually correct.
-ssh_public_key_path = "/home/iac/.ssh/id_iac.pub"
-
-# CHANGE ME - the only source allowed to SSH the bastion.
-# Get yours from inside the container:  curl -s https://checkip.amazonaws.com
-# Use /32. Never 0.0.0.0/0: scanners find an exposed bastion within minutes.
-admin_cidr = "203.0.113.4/32"

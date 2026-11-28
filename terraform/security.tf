@@ -1,5 +1,4 @@
 locals {
-  ssh_port     = 22
   http_port    = 80
   backend_port = 8080
 }
@@ -49,42 +48,11 @@ resource "aws_vpc_security_group_egress_rule" "alb_to_frontend" {
   to_port                      = local.http_port
 }
 
-# ---------- Bastion ----------
-
-resource "aws_security_group" "bastion" {
-  name        = "${var.project}-bastion"
-  description = "Jump host; SSH from the admin IP only"
-  vpc_id      = aws_vpc.lab.id
-
-  tags = {
-    Name = "${var.project}-bastion"
-  }
-}
-
-resource "aws_vpc_security_group_ingress_rule" "bastion_ssh_in" {
-  security_group_id = aws_security_group.bastion.id
-  description       = "SSH from the admin IP"
-
-  # validated against 0.0.0.0/0 in variables.tf
-  cidr_ipv4   = var.admin_cidr
-  ip_protocol = "tcp"
-  from_port   = local.ssh_port
-  to_port     = local.ssh_port
-}
-
-resource "aws_vpc_security_group_egress_rule" "bastion_out" {
-  security_group_id = aws_security_group.bastion.id
-  description       = "All outbound: SSH to the VMs, package mirrors, DNS"
-
-  cidr_ipv4   = "0.0.0.0/0"
-  ip_protocol = "-1"
-}
-
 # ---------- Frontend ----------
 
 resource "aws_security_group" "frontend" {
   name        = "${var.project}-frontend"
-  description = "Web tier; HTTP from the ALB, SSH from the bastion"
+  description = "Web tier; HTTP from the ALB only, no admin ingress (SSM)"
   vpc_id      = aws_vpc.lab.id
 
   tags = {
@@ -103,19 +71,9 @@ resource "aws_vpc_security_group_ingress_rule" "frontend_http_from_alb" {
   to_port                      = local.http_port
 }
 
-resource "aws_vpc_security_group_ingress_rule" "frontend_ssh_from_bastion" {
-  security_group_id = aws_security_group.frontend.id
-  description       = "SSH from the bastion only"
-
-  referenced_security_group_id = aws_security_group.bastion.id
-  ip_protocol                  = "tcp"
-  from_port                    = local.ssh_port
-  to_port                      = local.ssh_port
-}
-
 resource "aws_vpc_security_group_egress_rule" "frontend_out" {
   security_group_id = aws_security_group.frontend.id
-  description       = "All outbound via the NAT gateway"
+  description       = "All outbound via the NAT gateway, incl. SSM agent on 443"
 
   cidr_ipv4   = "0.0.0.0/0"
   ip_protocol = "-1"
@@ -125,7 +83,7 @@ resource "aws_vpc_security_group_egress_rule" "frontend_out" {
 
 resource "aws_security_group" "backend" {
   name        = "${var.project}-backend"
-  description = "App tier; reachable from the frontend and the bastion only"
+  description = "App tier; reachable from the frontend only, no admin ingress (SSM)"
   vpc_id      = aws_vpc.lab.id
 
   tags = {
@@ -143,19 +101,9 @@ resource "aws_vpc_security_group_ingress_rule" "backend_app_from_frontend" {
   to_port                      = local.backend_port
 }
 
-resource "aws_vpc_security_group_ingress_rule" "backend_ssh_from_bastion" {
-  security_group_id = aws_security_group.backend.id
-  description       = "SSH from the bastion only"
-
-  referenced_security_group_id = aws_security_group.bastion.id
-  ip_protocol                  = "tcp"
-  from_port                    = local.ssh_port
-  to_port                      = local.ssh_port
-}
-
 resource "aws_vpc_security_group_egress_rule" "backend_out" {
   security_group_id = aws_security_group.backend.id
-  description       = "All outbound via the NAT gateway"
+  description       = "All outbound via the NAT gateway, incl. SSM agent on 443"
 
   cidr_ipv4   = "0.0.0.0/0"
   ip_protocol = "-1"
