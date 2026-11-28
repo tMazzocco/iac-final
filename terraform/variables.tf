@@ -126,10 +126,10 @@ variable "domain_name" {
 
 # ---------- Session Manager ----------
 
+# 7 for dev, more for prod, probably even a year ?
 variable "session_log_retention_days" {
   type        = number
   description = "Days before Session Manager transcripts are deleted from the log bucket"
-  # 7 for dev, more for prod, probably even a year ?
   default     = 7
 
   validation {

@@ -24,9 +24,9 @@ resource "aws_iam_role" "instance" {
 
 # SSM agent
 # ssm:UpdateInstanceInformation, ssmmessages:*, ec2messages:* - the agent core.
+# Based on AWS arn policy for SSM agents
 resource "aws_iam_role_policy_attachment" "ssm_core" {
   role       = aws_iam_role.instance.name
-  # Based on AWS arn policy for SSM agents
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
