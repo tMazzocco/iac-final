@@ -1,4 +1,4 @@
-# Copy to terraform.tfvars and fill in the values marked CHANGE ME.
+# Copy to terraform.tfvars and adjust if needed; the defaults work as-is.
 #   cp terraform.tfvars.example terraform.tfvars
 
 # ---------- Identity ----------
@@ -31,3 +31,17 @@ ami_id = ""
 
 frontend_count = 2
 backend_count  = 2
+
+# ---------- Session Manager ----------
+# Admin access: no SSH, no bastion. Instances register with SSM through the NAT.
+#   aws ssm start-session --target <instance id from terraform output>
+session_log_retention_days = 7
+
+# SSM-SessionManagerRunShell exists once per account+region. Set false if
+# Session Manager preferences were already saved in this region.
+manage_session_preferences = true
+
+# ---------- HTTPS ----------
+# Needs a domain you control; see alb.tf for the two-step ACM validation.
+enable_https = false
+domain_name  = ""
