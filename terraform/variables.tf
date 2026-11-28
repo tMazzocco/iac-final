@@ -137,3 +137,10 @@ variable "session_log_retention_days" {
     error_message = "session_log_retention_days must be at least 1."
   }
 }
+
+# Only one SSM can be created per region, that's why the parametter exist
+variable "manage_session_preferences" {
+  type        = bool
+  description = "Create the account-wide SSM-SessionManagerRunShell document (one per region); false if it already exists"
+  default     = true
+}
