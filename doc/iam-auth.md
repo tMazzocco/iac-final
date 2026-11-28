@@ -2,7 +2,9 @@
 
 Terraform needs an IAM user with an access key.
 Permissions below are the minimum to build: VPC + subnets + internet gateway +
-route tables + security groups, 4 EC2 instances, 1 bastion, 1 Load Balancer.
+route tables + security groups, 4 EC2 instances, 2 Load Balancers (public + internal), plus the
+Session Manager pieces: 1 IAM role + instance profile, 2 S3 buckets, the
+session preferences document.
 
 ## 1. Create the user
 
@@ -13,107 +15,40 @@ IAM → **Users** → **Create user**
 
 ## 2. Give it permissions
 
-IAM → **Policies** → **Create policy** → **Visual** tab.
-Three blocks (**Add more permissions** between each). Name it
-`TerraformIacInfra`, then attach it to the user.
+Two policies, both as JSON files in [`doc/iam/`](iam/):
 
-### Block 1 — service **EC2**
+| File | Policy name | Content |
+|---|---|---|
+| [`terraform-iac-infra.json`](iam/terraform-iac-infra.json) | `TerraformIacInfra` | EC2 / VPC, load balancers, `sts:GetCallerIdentity`. Resources `*` |
+| [`terraform-iac-access.json`](iam/terraform-iac-access.json) | `TerraformIacAccess` | instance role, project buckets, session document, SSM sessions, ACM. Scoped resources |
 
-Resources **All**
+`terraform-iac-access.json` contains `ACCOUNT_ID` placeholders: replace them
+with your 12-digit account id. If you changed `project`, replace the
+`esgi-iac-final` prefix too.
 
-Auth needed:
+### Console
 
-```
-CreateVpc
-DeleteVpc
-ModifyVpcAttribute
-DescribeVpcs
-DescribeVpcAttribute
-CreateSubnet
-DeleteSubnet
-ModifySubnetAttribute
-DescribeSubnets
-CreateInternetGateway
-AttachInternetGateway
-DetachInternetGateway
-DeleteInternetGateway
-DescribeInternetGateways
-CreateRouteTable
-DeleteRouteTable
-AssociateRouteTable
-DisassociateRouteTable
-DescribeRouteTables
-CreateRoute
-DeleteRoute
-CreateSecurityGroup
-DeleteSecurityGroup
-AuthorizeSecurityGroupIngress
-AuthorizeSecurityGroupEgress
-RevokeSecurityGroupIngress
-RevokeSecurityGroupEgress
-DescribeSecurityGroups
-DescribeSecurityGroupRules
-RunInstances
-TerminateInstances
-DescribeInstances
-DescribeInstanceAttribute
-DescribeInstanceTypes
-DescribeInstanceCreditSpecifications
-DescribeInstanceStatus
-ImportKeyPair
-DeleteKeyPair
-DescribeKeyPairs
-CreateTags
-DeleteTags
-DescribeTags
-AllocateAddress
-ReleaseAddress
-AssociateAddress
-DisassociateAddress
-DescribeAddresses
-DescribeVolumes
-DescribeNetworkInterfaces
-DescribeImages
-DescribeAvailabilityZones
+For each file: IAM → **Policies** → **Create policy** → **JSON** tab → paste
+the file content → **Next** → name it as in the table → **Create policy**.
+Then IAM → **Users** → `terraform-iac-final` → **Add permissions** →
+**Attach policies directly** → tick both.
+
+### CLI (from an admin profile, not the Terraform user)
+
+```bash
+ACCOUNT_ID=123456789012
+sed "s/ACCOUNT_ID/$ACCOUNT_ID/g" doc/iam/terraform-iac-access.json > /tmp/access.json
+
+aws iam create-policy --policy-name TerraformIacInfra  --policy-document file://doc/iam/terraform-iac-infra.json
+aws iam create-policy --policy-name TerraformIacAccess --policy-document file:///tmp/access.json
+
+aws iam attach-user-policy --user-name terraform-iac-final --policy-arn arn:aws:iam::$ACCOUNT_ID:policy/TerraformIacInfra
+aws iam attach-user-policy --user-name terraform-iac-final --policy-arn arn:aws:iam::$ACCOUNT_ID:policy/TerraformIacAccess
 ```
 
-### Block 2 — service **Elastic Load Balancing V2**
-
-Resources **All**.
-
-```
-CreateLoadBalancer
-DeleteLoadBalancer
-ModifyLoadBalancerAttributes
-DescribeLoadBalancers
-DescribeLoadBalancerAttributes
-CreateTargetGroup
-DeleteTargetGroup
-ModifyTargetGroup
-ModifyTargetGroupAttributes
-DescribeTargetGroups
-DescribeTargetGroupAttributes
-CreateListener
-DeleteListener
-ModifyListener
-DescribeListeners
-RegisterTargets
-DeregisterTargets
-DescribeTargetHealth
-SetSecurityGroups
-SetSubnets
-AddTags
-RemoveTags
-DescribeTags
-```
-
-### Block 3 — service **STS**
-
-Resources **All**
-
-```
-GetCallerIdentity
-```
+Why the conditions in `TerraformIacAccess` matter: without them, this user could create a role,
+attach `AdministratorAccess`, pass it to an instance and read admin
+credentials from IMDS. `AttachOnlySsmCore` + `PassRoleToEc2Only` close that.
 
 
 ## 3. Access key — CLI only
@@ -145,7 +80,7 @@ mkdir $HOME\.aws -Force
 docker compose up -d
 ```
 
-3. Configure from inside — key id, secret, region `us-east-1`, output `json`:
+3. Configure from inside — key id, secret, region `eu-north-1`, output `json`:
 
 ```powershell
 docker compose exec iac aws configure
