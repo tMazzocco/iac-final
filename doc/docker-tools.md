@@ -14,8 +14,9 @@ One Docker image with everything needed to run the project. No tool to install o
 | ansible-core | 2.22.0 |
 | ansible-lint | 26.11.0 |
 | boto3 | 1.44.9 |
-| Ansible collections | `amazon.aws`, `community.general`, `ansible.posix` (latest at build time) |
-| Utilities | git, openssh-client, sshpass, jq, make, curl, unzip |
+| Session Manager plugin | latest at build time (`SSM_PLUGIN_VERSION` to pin) |
+| Ansible collections | `amazon.aws`, `community.aws`, `community.general`, `ansible.posix` (latest at build time) |
+| Utilities | git, openssh-client, jq, make, curl, unzip |
 
 Versions are set as `ARG` at the top of the `Dockerfile`.
 
@@ -24,10 +25,11 @@ The container runs as the non-root user `iac`, with all Linux capabilities dropp
 ## Prerequisites
 
 1. Docker Desktop (Windows / macOS) or Docker Engine + Compose (Linux).
-2. The SSH key `~/.ssh/iac_ed25519`, see [ssh-gen.md](ssh-gen.md).
-3. The `~/.aws` folder with your credentials (one-time setup below).
+2. The `~/.aws` folder with your credentials (one-time setup below).
 
-Both the key and `~/.aws` must exist **before** the first run, otherwise Docker creates empty folders in their place.
+`~/.aws` must exist **before** the first run, otherwise Docker creates an empty folder in its place.
+
+No SSH key is needed: the VMs are reached through Session Manager, see [access-architecture.md](access-architecture.md).
 
 ## First setup (once)
 
@@ -61,8 +63,8 @@ docker compose exec iac ansible-playbook site.yml
 docker compose down                               # stop
 ```
 
-- Mounted files (project, key, AWS) are live: host edits are visible immediately, no restart needed.
-- Restart (`down` then `up -d`) only after changing a mount, `IAC_SSH_KEY` or `AWS_PROFILE`.
+- Mounted files (project, AWS) are live: host edits are visible immediately, no restart needed.
+- Restart (`down` then `up -d`) only after changing a mount or `AWS_PROFILE`.
 - After changing the `Dockerfile`: `docker compose up -d --build`.
 - Anything written outside `/work` is lost on `down`.
 
@@ -72,13 +74,9 @@ docker compose down                               # stop
 |---|---|---|
 | project folder | `/work` | read/write |
 | `~/.aws` | `/home/iac/.aws` | read-only |
-| `~/.ssh/iac_ed25519` | `/home/iac/.ssh/id_iac` | read-only |
-
-Only this one SSH key is mounted, never the whole `~/.ssh`. Ansible uses it automatically.
 
 ## Options
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `IAC_SSH_KEY` | `~/.ssh/iac_ed25519` | Use another private key |
 | `AWS_PROFILE` | `default` | Use another AWS profile |
