@@ -57,8 +57,8 @@ variable "private_subnet_cidrs" {
 variable "instance_type" {
   type        = string
   description = "Instance type for all VMs"
-  # Base nano, might need micro for any relevant code
-  default = "t3.nano"
+  # Nano was to small for the SSM ; Micro is 1Gb
+  default = "t3.micro"
 
   validation {
     # Should change for real prod builds but don't need more for our current use 
