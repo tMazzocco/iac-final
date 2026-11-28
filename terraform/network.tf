@@ -28,7 +28,8 @@ resource "aws_subnet" "public" {
   cidr_block        = var.public_subnet_cidrs[count.index]
   availability_zone = var.azs[count.index]
 
-  map_public_ip_on_launch = true
+  # Only the ALB and the NAT (own EIP) live here; no instance gets a public IP.
+  map_public_ip_on_launch = false
 
   tags = {
     Name = "${var.project}-public-${var.azs[count.index]}"
