@@ -4,7 +4,7 @@
 # ---------- Identity ----------
 # Name prefix + Project tag on every resource. Keep it unique in a shared account.
 project    = "esgi-iac-final"
-aws_region = "us-east-1"
+aws_region = "eu-north-1"
 
 # ---------- Network ----------
 # Avoid 172.17.0.0/16: that is Docker's default bridge and would break SSH
@@ -12,7 +12,7 @@ aws_region = "us-east-1"
 vpc_cidr = "10.0.0.0/16"
 
 # Two AZs minimum: an ALB refuses to launch with subnets in fewer than two.
-azs = ["us-east-1a", "us-east-1b"]
+azs = ["eu-north-1a", "eu-north-1b"]
 
 # One entry per AZ, same length as azs.
 # Public  = ALB + bastion + NAT gateway  (route 0.0.0.0/0 -> internet gateway)

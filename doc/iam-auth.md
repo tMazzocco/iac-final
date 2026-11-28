@@ -148,7 +148,7 @@ mkdir $HOME\.aws -Force
 docker compose up -d
 ```
 
-3. Configure from inside — key id, secret, region `us-east-1`, output `json`:
+3. Configure from inside — key id, secret, region `eu-north-1`, output `json`:
 
 ```powershell
 docker compose exec iac aws configure
