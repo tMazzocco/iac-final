@@ -1,0 +1,16 @@
+plugin: amazon.aws.aws_ec2
+
+regions:
+  - eu-north-1
+
+filters:
+  tag:Project: esgi-iac-final
+  instance-state-name: running
+
+hostnames:
+  - instance-id
+
+keyed_groups:
+  - key: ec2_tags.Role
+    prefix: role
+    separator: _
