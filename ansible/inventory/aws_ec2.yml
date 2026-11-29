@@ -10,6 +10,11 @@ filters:
 hostnames:
   - instance-id
 
+compose:
+  # The aws_ssm connection plugin addresses an instance id, and reads it from
+  # ansible_host. Without this it is None and the connection fails.
+  ansible_host: instance_id
+
 keyed_groups:
   - key: ec2_tags.Role
     prefix: role
