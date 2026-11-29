@@ -91,6 +91,12 @@
       "Resource": "arn:aws:ssm:*:ACCOUNT_ID:session/${aws:userid}-*"
     },
     {
+      "Sid": "SsmDescribeParameters",
+      "Effect": "Allow",
+      "Action": "ssm:DescribeParameters",
+      "Resource": "*"
+    },
+    {
       "Sid": "AnsibleParameters",
       "Effect": "Allow",
       "Action": [

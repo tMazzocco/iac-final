@@ -1,14 +1,19 @@
 ---
-- name: Check the hosts answer and report what they are
+- name: Smoke test
   hosts: all
   gather_facts: true
-
   tasks:
-    - name: Show the basics
+    - name: Report what we are connected to
       ansible.builtin.debug:
         msg: >-
-          {{ inventory_hostname }}
-          is {{ ansible_distribution }} {{ ansible_distribution_version }},
-          {{ ansible_default_ipv4.address }},
-          role {{ ec2_tags.Role }},
-          python {{ ansible_python_version }}
+          {{ ansible_facts['distribution'] }}
+          {{ ansible_facts['distribution_version'] }},
+          {{ ansible_facts['default_ipv4']['address'] }},
+          role {{ ec2_tags.Role }}
+
+- name: Backend tier
+  hosts: role_backend
+  # A Session Manager session lands as ssm-user, not root.
+  become: true
+  roles:
+    - backend

@@ -1,0 +1,15 @@
+[Unit]
+Description=Tisseo backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User={{ backend_user }}
+Group={{ backend_user }}
+EnvironmentFile=/etc/tisseo-back.env
+ExecStart={{ backend_bin }}
+Restart=always
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
