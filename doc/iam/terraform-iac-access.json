@@ -91,6 +91,17 @@
       "Resource": "arn:aws:ssm:*:ACCOUNT_ID:session/${aws:userid}-*"
     },
     {
+      "Sid": "AnsibleParameters",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:PutParameter", "ssm:DeleteParameter",
+        "ssm:GetParameter", "ssm:GetParameters",
+        "ssm:AddTagsToResource", "ssm:RemoveTagsFromResource",
+        "ssm:ListTagsForResource"
+      ],
+      "Resource": "arn:aws:ssm:eu-north-1:ACCOUNT_ID:parameter/esgi-iac-final/*"
+    },
+    {
       "Sid": "SsmRead",
       "Effect": "Allow",
       "Action": [

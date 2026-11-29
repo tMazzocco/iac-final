@@ -32,3 +32,21 @@ resource "aws_ssm_document" "session_preferences" {
     }
   })
 }
+
+# Values Ansible needs that are not discoverable from instance tags.
+# Published here so no local file or terraform state is required at deploy time:
+# Ansible reads them with the amazon.aws.ssm_parameter lookup.
+resource "aws_ssm_parameter" "ansible" {
+  for_each = {
+    ssm_transfer_bucket = aws_s3_bucket.ssm["ssm_transfer"].id
+    api_base_url        = "http://${aws_lb.api.dns_name}:${local.backend_port}"
+  }
+
+  name  = "/${var.project}/ansible/${each.key}"
+  type  = "String"
+  value = each.value
+
+  tags = {
+    Name = "/${var.project}/ansible/${each.key}"
+  }
+}
