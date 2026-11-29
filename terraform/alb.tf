@@ -16,7 +16,7 @@ resource "aws_lb" "web" {
 }
 
 resource "aws_lb_target_group" "frontend" {
-  name        = "${var.project}-frontend"
+  name_prefix = "front-"
   port        = local.frontend_port
   protocol    = "HTTP"
   target_type = "instance"
@@ -35,6 +35,11 @@ resource "aws_lb_target_group" "frontend" {
 
   tags = {
     Name = "${var.project}-frontend"
+  }
+
+  # The listener must be repointed before the old group can go
+  lifecycle {
+    create_before_destroy = true
   }
 }
 
