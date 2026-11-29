@@ -19,3 +19,7 @@ override.tf.json
 
 # ---------- Local ----------
 .env
+
+# Saved plans (binary, contains the full resource graph)
+tfplan
+*.tfplan
