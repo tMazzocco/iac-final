@@ -1,6 +1,7 @@
 locals {
-  http_port    = 80
-  backend_port = 8080
+  http_port     = 80
+  frontend_port = 3000
+  backend_port  = 8080
 }
 
 # ---------- Frontend ALB ----------
@@ -44,8 +45,8 @@ resource "aws_vpc_security_group_egress_rule" "alb_to_frontend" {
 
   referenced_security_group_id = aws_security_group.frontend.id
   ip_protocol                  = "tcp"
-  from_port                    = local.http_port
-  to_port                      = local.http_port
+  from_port                    = local.frontend_port
+  to_port                      = local.frontend_port
 }
 
 # ---------- Frontend ----------
@@ -67,8 +68,8 @@ resource "aws_vpc_security_group_ingress_rule" "frontend_http_from_alb" {
   # Group reference, not a CIDR: survives any ALB IP change.
   referenced_security_group_id = aws_security_group.alb.id
   ip_protocol                  = "tcp"
-  from_port                    = local.http_port
-  to_port                      = local.http_port
+  from_port                    = local.frontend_port
+  to_port                      = local.frontend_port
 }
 
 resource "aws_vpc_security_group_egress_rule" "frontend_out" {
