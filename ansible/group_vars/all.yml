@@ -1,0 +1,9 @@
+# Session Manager instead of SSH: no inbound port, no keys
+ansible_connection: amazon.aws.aws_ssm
+ansible_aws_ssm_region: eu-north-1
+
+# S3 bucket for SSM
+ansible_aws_ssm_bucket_name: esgi-iac-final-ssm-transfer-277666705719
+
+# SSE-S3
+ansible_aws_ssm_bucket_sse_mode: AES256
