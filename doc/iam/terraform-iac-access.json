@@ -40,6 +40,15 @@
       }
     },
     {
+      "Sid": "ElbServiceLinkedRole",
+      "Effect": "Allow",
+      "Action": "iam:CreateServiceLinkedRole",
+      "Resource": "arn:aws:iam::ACCOUNT_ID:role/aws-service-role/elasticloadbalancing.amazonaws.com/AWSServiceRoleForElasticLoadBalancing",
+      "Condition": {
+        "StringEquals": { "iam:AWSServiceName": "elasticloadbalancing.amazonaws.com" }
+      }
+    },
+    {
       "Sid": "ProjectBuckets",
       "Effect": "Allow",
       "Action": "s3:*",
