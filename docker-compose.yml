@@ -8,6 +8,9 @@ services:
     init: true
     environment:
       AWS_PROFILE: ${AWS_PROFILE:-default}
+      # /work is a world-writable bind mount, so Ansible ignores a
+      # cfg discovered there. An explicit path is still honoured.
+      ANSIBLE_CONFIG: /work/ansible/ansible.cfg
     volumes:
       # Project files
       - type: bind
