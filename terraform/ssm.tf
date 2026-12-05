@@ -39,7 +39,7 @@ resource "aws_ssm_document" "session_preferences" {
 resource "aws_ssm_parameter" "ansible" {
   for_each = {
     ssm_transfer_bucket = aws_s3_bucket.ssm["ssm_transfer"].id
-    api_base_url        = "http://${aws_lb.api.dns_name}:${local.backend_port}"
+    api_base_url        = "http://${aws_route53_record.api.name}:${local.backend_port}"
   }
 
   name  = "/${var.project}/ansible/${each.key}"

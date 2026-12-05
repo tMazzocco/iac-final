@@ -45,3 +45,8 @@ manage_session_preferences = true
 # Needs a domain you control; see alb.tf for the two-step ACM validation.
 enable_https = false
 domain_name  = ""
+
+# -------- Route 53 -----------
+# Private DNS: the frontend reaches the back at api.<internal_domain>:8080
+# instead of the internal ALB's generated name, which changes on every rebuild.
+internal_domain = "tisseo.internal"

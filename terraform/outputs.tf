@@ -12,7 +12,7 @@ output "app_url" {
 
 output "api_internal_url" {
   description = "API base URL for the frontend; resolves only inside the VPC"
-  value       = "http://${aws_lb.api.dns_name}:${local.backend_port}"
+  value       = "http://${aws_route53_record.api.name}:${local.backend_port}"
 }
 
 # ---------- Instances ----------
