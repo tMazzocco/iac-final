@@ -17,3 +17,9 @@
   become: true
   roles:
     - backend
+
+- name: Frontend tier
+  hosts: role_frontend
+  become: true
+  roles:
+    - frontend

@@ -1,0 +1,16 @@
+---
+frontend_version: front-v1.0.0
+frontend_release: https://github.com/Bruoche/mvp-tisseo/releases/download/{{ frontend_version }}
+frontend_archive: tisseo-front.tar.gz
+
+# Angular SSR entry point, relative to frontend_dir.
+frontend_entrypoint: server/server.mjs
+
+# Amazon Linux 2023 ships Node 18 under the plain "nodejs" name, below what
+# Angular SSR needs. nodejs20/22/24 are separate packages.
+frontend_node_package: nodejs22
+
+frontend_dir: /opt/tisseo-front
+frontend_user: tisseo-front
+frontend_port: 3000
+frontend_health_path: /healthz
