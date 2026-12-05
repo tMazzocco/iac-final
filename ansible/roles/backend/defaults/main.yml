@@ -1,5 +1,5 @@
 ---
-backend_version: v1.0.0
+backend_version: v1.3.0
 backend_release: https://github.com/Bruoche/mvp-tisseo/releases/download/{{ backend_version }}
 
 backend_bin: /usr/local/bin/tisseo-back
