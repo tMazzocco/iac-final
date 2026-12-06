@@ -1,5 +1,5 @@
 ---
-frontend_version: front-v1.0.0
+frontend_version: front-v2.0.0
 frontend_release: https://github.com/Bruoche/mvp-tisseo/releases/download/{{ frontend_version }}
 frontend_archive: tisseo-front.tar.gz
 frontend_checksum: tisseo-front.sha256
