@@ -28,21 +28,3 @@ Security group rules for each hop are in
 [`terraform/security.tf`](../terraform/security.tf): every internal rule
 references another security group, never a CIDR, and no rule anywhere allows
 port 22.
-
----
-
-## Regenerating the pictures
-
-The PNGs are rendered from the SVGs beside them, at 2x scale for print, with
-headless Chrome (no converter needed in the tools container):
-
-```powershell
-& "C:/Program Files/Google/Chrome/Application/chrome.exe" --headless --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --default-background-color=FFFFFFFF --window-size=680,410 --screenshot="doc/img/vpc-ip-plan.png" "doc/img/vpc-ip-plan.svg"
-```
-
-```powershell
-& "C:/Program Files/Google/Chrome/Application/chrome.exe" --headless --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --default-background-color=FFFFFFFF --window-size=680,550 --screenshot="doc/img/request-path.png" "doc/img/request-path.svg"
-```
-
-`--window-size` must match the SVG's own width and height, or the picture is
-cropped or padded. Edit the SVG, re-run, commit both.
