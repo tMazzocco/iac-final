@@ -88,7 +88,7 @@
       "Sid": "OwnSessions",
       "Effect": "Allow",
       "Action": ["ssm:TerminateSession", "ssm:ResumeSession"],
-      "Resource": "arn:aws:ssm:*:ACCOUNT_ID:session/${aws:userid}-*"
+      "Resource": "arn:aws:ssm:*:ACCOUNT_ID:session/${aws:username}-*"
     },
     {
       "Sid": "SsmDescribeParameters",
