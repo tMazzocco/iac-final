@@ -1,0 +1,25 @@
+---
+- name: Smoke test
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Report what we are connected to
+      ansible.builtin.debug:
+        msg: >-
+          {{ ansible_facts['distribution'] }}
+          {{ ansible_facts['distribution_version'] }},
+          {{ ansible_facts['default_ipv4']['address'] }},
+          role {{ ec2_tags.Role }}
+
+- name: Backend tier
+  hosts: role_backend
+  # A Session Manager session lands as ssm-user, not root.
+  become: true
+  roles:
+    - backend
+
+- name: Frontend tier
+  hosts: role_frontend
+  become: true
+  roles:
+    - frontend

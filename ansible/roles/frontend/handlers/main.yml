@@ -1,0 +1,6 @@
+---
+- name: Restart frontend
+  ansible.builtin.systemd_service:
+    name: tisseo-front.service
+    state: restarted
+    daemon_reload: true

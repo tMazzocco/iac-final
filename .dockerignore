@@ -1,0 +1,15 @@
+.git
+**/.terraform
+*.tfstate
+*.tfstate.*
+*.tfvars
+.aws
+.ssh
+*.pem
+*.key
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.lock.hcl

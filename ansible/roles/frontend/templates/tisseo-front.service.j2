@@ -1,0 +1,16 @@
+[Unit]
+Description=Tisseo frontend (Angular SSR on Node)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User={{ frontend_user }}
+Group={{ frontend_user }}
+WorkingDirectory={{ frontend_dir }}
+EnvironmentFile=/etc/tisseo-front.env
+ExecStart=/usr/bin/node {{ frontend_dir }}/{{ frontend_entrypoint }}
+Restart=always
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
