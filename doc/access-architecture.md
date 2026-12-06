@@ -7,7 +7,7 @@ Ansible uses the same channel. Sessions are recorded to S3.
 | | Choice |
 |---|---|
 | Primary access | Session Manager (SSM agent, preinstalled on AL2023) |
-| Ansible transport | `community.aws.aws_ssm` connection plugin, files through S3 |
+| Ansible transport | `amazon.aws.aws_ssm` connection plugin, files through S3 |
 | Session recording | S3 bucket, SSE-S3, 7 days |
 | Break-glass | none yet (see section 3) |
 | SSH keys | none, anywhere |
@@ -114,7 +114,7 @@ keyed_groups:
 `group_vars/all.yml` (bucket name from `terraform output ssm_transfer_bucket`):
 
 ```yaml
-ansible_connection: community.aws.aws_ssm
+ansible_connection: amazon.aws.aws_ssm
 ansible_aws_ssm_region: eu-north-1
 ansible_aws_ssm_bucket_name: esgi-iac-final-ssm-transfer-<account id>
 ansible_aws_ssm_bucket_sse_mode: AES256

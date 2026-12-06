@@ -1,0 +1,83 @@
+---
+- name: Install Node
+  ansible.builtin.dnf:
+    name: "{{ frontend_node_package }}"
+    state: present
+
+- name: Read the Node version
+  ansible.builtin.command: node --version
+  changed_when: false
+  register: frontend_node
+
+- name: Require Node 20 or newer
+  ansible.builtin.assert:
+    that:
+      - frontend_node.stdout | regex_replace('^v', '') is version('20', '>=')
+    fail_msg: "node {{ frontend_node.stdout }} is too old for Angular SSR"
+
+- name: Create the service user
+  ansible.builtin.user:
+    name: "{{ frontend_user }}"
+    system: true
+    shell: /sbin/nologin
+    create_home: false
+
+- name: Create the application directory
+  ansible.builtin.file:
+    path: "{{ frontend_dir }}"
+    state: directory
+    mode: "0755"
+
+# unarchive has no checksum option, so the archive is fetched and verified
+# first. The checksum comes from the release's own .sha256 asset, so bumping
+# frontend_version is the only change needed.
+- name: Download the build
+  ansible.builtin.get_url:
+    url: "{{ frontend_release }}/{{ frontend_archive }}"
+    dest: "{{ frontend_archive_path }}"
+    checksum: "sha256:{{ frontend_release }}/{{ frontend_checksum }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Install the build
+  ansible.builtin.unarchive:
+    src: "{{ frontend_archive_path }}"
+    dest: "{{ frontend_dir }}"
+    remote_src: true
+    owner: root
+    group: root
+  notify: Restart frontend
+
+- name: Write the environment file
+  ansible.builtin.template:
+    src: tisseo-front.env.j2
+    dest: /etc/tisseo-front.env
+    mode: "0644"
+  notify: Restart frontend
+
+- name: Install the systemd unit
+  ansible.builtin.template:
+    src: tisseo-front.service.j2
+    dest: /etc/systemd/system/tisseo-front.service
+    mode: "0644"
+  notify: Restart frontend
+
+- name: Enable and start the service
+  ansible.builtin.systemd_service:
+    name: tisseo-front.service
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Apply pending restarts before checking
+  ansible.builtin.meta: flush_handlers
+
+- name: Check the health endpoint
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ frontend_port }}{{ frontend_health_path }}"
+  retries: 5
+  delay: 3
+  register: frontend_health
+  until: frontend_health is succeeded
+  tags: [verify]

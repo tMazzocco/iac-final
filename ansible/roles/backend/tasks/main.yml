@@ -1,0 +1,50 @@
+---
+- name: Create the service user
+  ansible.builtin.user:
+    name: "{{ backend_user }}"
+    system: true
+    shell: /sbin/nologin
+    create_home: false
+
+# The checksum comes from the release's own .sha256 asset, so bumping
+# backend_version is the only change needed.
+- name: Install the release binary
+  ansible.builtin.get_url:
+    url: "{{ backend_release }}/tisseo-back"
+    dest: "{{ backend_bin }}"
+    checksum: "sha256:{{ backend_release }}/tisseo-back.sha256"
+    mode: "0755"
+  notify: Restart backend
+
+- name: Write the environment file
+  ansible.builtin.template:
+    src: tisseo-back.env.j2
+    dest: /etc/tisseo-back.env
+    mode: "0644"
+  notify: Restart backend
+
+- name: Install the systemd unit
+  ansible.builtin.template:
+    src: tisseo-back.service.j2
+    dest: /etc/systemd/system/tisseo-back.service
+    mode: "0644"
+  notify: Restart backend
+
+- name: Enable and start the service
+  ansible.builtin.systemd_service:
+    name: tisseo-back.service
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Apply pending restarts before checking
+  ansible.builtin.meta: flush_handlers
+
+- name: Check the health endpoint
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ backend_port }}/health"
+  retries: 5
+  delay: 3
+  register: backend_health
+  until: backend_health is succeeded
+  tags: [verify]

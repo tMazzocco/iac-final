@@ -40,6 +40,15 @@
       }
     },
     {
+      "Sid": "ElbServiceLinkedRole",
+      "Effect": "Allow",
+      "Action": "iam:CreateServiceLinkedRole",
+      "Resource": "arn:aws:iam::ACCOUNT_ID:role/aws-service-role/elasticloadbalancing.amazonaws.com/AWSServiceRoleForElasticLoadBalancing",
+      "Condition": {
+        "StringEquals": { "iam:AWSServiceName": "elasticloadbalancing.amazonaws.com" }
+      }
+    },
+    {
       "Sid": "ProjectBuckets",
       "Effect": "Allow",
       "Action": "s3:*",
@@ -79,7 +88,24 @@
       "Sid": "OwnSessions",
       "Effect": "Allow",
       "Action": ["ssm:TerminateSession", "ssm:ResumeSession"],
-      "Resource": "arn:aws:ssm:*:ACCOUNT_ID:session/${aws:userid}-*"
+      "Resource": "arn:aws:ssm:*:ACCOUNT_ID:session/${aws:username}-*"
+    },
+    {
+      "Sid": "SsmDescribeParameters",
+      "Effect": "Allow",
+      "Action": "ssm:DescribeParameters",
+      "Resource": "*"
+    },
+    {
+      "Sid": "AnsibleParameters",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:PutParameter", "ssm:DeleteParameter",
+        "ssm:GetParameter", "ssm:GetParameters",
+        "ssm:AddTagsToResource", "ssm:RemoveTagsFromResource",
+        "ssm:ListTagsForResource"
+      ],
+      "Resource": "arn:aws:ssm:eu-north-1:ACCOUNT_ID:parameter/esgi-iac-final/*"
     },
     {
       "Sid": "SsmRead",
@@ -87,6 +113,28 @@
       "Action": [
         "ssm:DescribeInstanceInformation", "ssm:DescribeSessions",
         "ssm:GetConnectionStatus"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "Route53PrivateZone",
+      "Effect": "Allow",
+      "Action": [
+        "route53:GetHostedZone", "route53:DeleteHostedZone",
+        "route53:ChangeResourceRecordSets", "route53:ListResourceRecordSets",
+        "route53:ChangeTagsForResource", "route53:ListTagsForResource",
+        "route53:AssociateVPCWithHostedZone", "route53:DisassociateVPCFromHostedZone"
+      ],
+      "Resource": "arn:aws:route53:::hostedzone/*"
+    },
+    {
+      "Sid": "Route53Global",
+      "Effect": "Allow",
+      "Action": [
+        "route53:CreateHostedZone",
+        "route53:ListHostedZones", "route53:ListHostedZonesByName",
+        "route53:ListHostedZonesByVPC",
+        "route53:GetChange"
       ],
       "Resource": "*"
     },

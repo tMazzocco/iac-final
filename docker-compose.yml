@@ -8,6 +8,9 @@ services:
     init: true
     environment:
       AWS_PROFILE: ${AWS_PROFILE:-default}
+      # /work is a world-writable bind mount, so Ansible ignores a
+      # cfg discovered there. An explicit path is still honoured.
+      ANSIBLE_CONFIG: /work/ansible/ansible.cfg
     volumes:
       # Project files
       - type: bind
@@ -18,7 +21,17 @@ services:
         source: ~/.aws
         target: /home/iac/.aws
     # Least privilege
+      # Terraform provider cache (772 MB). In the image it lives in the
+      # container layer and dies on every recreate; a volume keeps it, and
+      # inherits the iac ownership of the image path it covers.
+      - type: volume
+        source: tf-plugin-cache
+        target: /home/iac/.terraform.d/plugin-cache
+
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
+
+volumes:
+  tf-plugin-cache:

@@ -144,3 +144,9 @@ variable "manage_session_preferences" {
   description = "Create the account-wide SSM-SessionManagerRunShell document (one per region); false if it already exists"
   default     = true
 }
+
+variable "internal_domain" {
+  type        = string
+  description = "Private DNS zone, resolvable only inside the VPC"
+  default     = "tisseo.internal"
+}
