@@ -2,6 +2,11 @@
 frontend_version: front-v1.0.0
 frontend_release: https://github.com/Bruoche/mvp-tisseo/releases/download/{{ frontend_version }}
 frontend_archive: tisseo-front.tar.gz
+frontend_checksum: tisseo-front.sha256
+
+# Kept outside frontend_dir so the archive is not mixed with the unpacked
+# build, and outside /tmp, which is world-writable.
+frontend_archive_path: /usr/local/src/{{ frontend_archive }}
 
 # Angular SSR entry point, relative to frontend_dir.
 frontend_entrypoint: server/server.mjs

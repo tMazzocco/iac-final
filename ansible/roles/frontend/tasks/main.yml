@@ -28,9 +28,21 @@
     state: directory
     mode: "0755"
 
+# unarchive has no checksum option, so the archive is fetched and verified
+# first. The checksum comes from the release's own .sha256 asset, so bumping
+# frontend_version is the only change needed.
+- name: Download the build
+  ansible.builtin.get_url:
+    url: "{{ frontend_release }}/{{ frontend_archive }}"
+    dest: "{{ frontend_archive_path }}"
+    checksum: "sha256:{{ frontend_release }}/{{ frontend_checksum }}"
+    owner: root
+    group: root
+    mode: "0644"
+
 - name: Install the build
   ansible.builtin.unarchive:
-    src: "{{ frontend_release }}/{{ frontend_archive }}"
+    src: "{{ frontend_archive_path }}"
     dest: "{{ frontend_dir }}"
     remote_src: true
     owner: root
